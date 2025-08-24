@@ -315,8 +315,47 @@ const UIInput = ({
     );
   }
 
+  const textAreaRef = useRef<HTMLTextAreaElement>(null);
+
+  // so that the whole page not get affected
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    const textarea = textAreaRef.current;
+
+    if (!wrapper || !textarea) return;
+
+    // this will focus on first render
+    textarea.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.altKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.key === "Tab" ||
+        e.key === "Escape"
+      ) {
+        return;
+      }
+      // this will focus if uses didnot click one of the below key
+      textarea.focus();
+    };
+
+    wrapper.addEventListener("keydown", handleKeyDown);
+    return () => {
+      wrapper.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
   return (
-    <div className="flex h-[96dvh] w-full overflow-hidden">
+    <div
+      // so that this div can receive keydown events
+      tabIndex={-1}
+      ref={wrapperRef}
+      className="flex h-[96dvh] w-full overflow-hidden"
+    >
       <div className="relative flex h-full w-full flex-col">
         {!query && showWelcome && messages.length === 0 ? (
           <div className="flex h-full w-full flex-col">
@@ -547,6 +586,7 @@ const UIInput = ({
               className="bg-accent/30 dark:bg-accent/10 flex w-full flex-col rounded-xl p-3"
             >
               <Textarea
+                ref={textAreaRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
