@@ -28,7 +28,7 @@ export function ChatWrapper({ children }: { children: React.ReactNode }) {
 
           textAreaRef.current?.focus();
         }}
-        className="relative h-full max-h-svh w-full rounded-xl p-4"
+        className="bg-muted/50 relative h-full max-h-svh w-full rounded-xl p-4"
       >
         {children}
       </div>
